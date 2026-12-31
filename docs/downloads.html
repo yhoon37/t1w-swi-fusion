@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thesis and code | Multimodal MRI Fusion for the Analysis of Atypical Parkinsonian Syndromes</title>
+<meta name="description" content="Download the thesis and the fusion network training code.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Pages"><ul class="wrap"><li><a href="index.html">Home</a></li><li><a href="motivation.html">Motivation</a></li><li><a href="method.html">Method</a></li><li><a href="experiments.html">Experiments</a></li><li><a href="results.html">Results</a></li><li><a href="downloads.html" aria-current="page">Thesis and code</a></li><li><a href="references.html">References</a></li></ul></nav>
+<main id="main">
+<div class="wrap">
+<h1>Thesis and code</h1>
+<dl class="files">
+<dt><a href="files/Lim_MS_thesis_2027.pdf">Thesis (PDF, 1.6 MB)</a></dt><dd>Full text in Korean with an English abstract, 43 pages.</dd>
+<dt><a href="files/t1w-swi-fusion-code.zip">Fusion network training code (ZIP)</a></dt><dd>Network, loss functions, data loader and training script in PyTorch Lightning.<span id="repo" hidden> Also available as a <a href="#">GitHub repository</a>.</span></dd>
+</dl>
+<h2>Data availability</h2>
+<p>The MRI scans are patient data from Pusan National University Yangsan Hospital and are not public. Trained weights are not included either. To let you check that the code runs, a script in the package creates simple synthetic image pairs. They are not MRI and cannot reproduce the results.</p>
+<h2>Run the training code</h2>
+<pre><code>pip install -r requirements.txt
+
+# Create synthetic image pairs and start a short test run
+python scripts/make_synthetic_data.py
+python train.py --config configs/fusion.yaml \
+    data.csv=data/synthetic/slices.csv \
+    data.batch_size=4 data.num_workers=0 train.epochs=2</code></pre>
+<p>To train on your own data, save registered T1w and SWI axial slices as 2D NumPy arrays scaled to the range 0 to 1, and list them in a CSV file:</p>
+<pre><code>t1,swi,split
+case01_t1_080.npy,case01_swi_080.npy,train
+case02_t1_080.npy,case02_swi_080.npy,val</code></pre>
+<p>Then set <code>data.csv</code> to that file. The README explains the configuration, including how to switch to the ablation settings.</p>
+<h2>Cite this thesis</h2>
+<pre><code>@mastersthesis{lim2027multimodal,
+  author = {Lim, Young Hoon},
+  title  = {Multimodal {MRI} Fusion for the Analysis of
+            Atypical Parkinsonian Syndromes},
+  school = {Pusan National University},
+  year   = {2027},
+  month  = feb
+}</code></pre>
+</div>
+<script>
+// On GitHub Pages (user.github.io/repo) show a link to the repository.
+(function(){var h=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split('/')[1];
+if(h&&r&&!/\.html$/.test(r)){var s=document.getElementById('repo');s.querySelector('a').href='https://github.com/'+h[1]+'/'+r;s.hidden=false;}})();
+</script>
+<p class="next wrap"><a href="references.html">Next: References</a></p>
+</main>
+<footer><div class="wrap">Young Hoon Lim, Department of Information Convergence Engineering, Pusan National University. Master's thesis, February 2027.</div></footer>
+</body>
+</html>

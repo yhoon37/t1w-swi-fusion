@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motivation | Multimodal MRI Fusion for the Analysis of Atypical Parkinsonian Syndromes</title>
+<meta name="description" content="Why T1w and SWI need to be combined to study iron deposition in parkinsonian syndromes.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Pages"><ul class="wrap"><li><a href="index.html">Home</a></li><li><a href="motivation.html" aria-current="page">Motivation</a></li><li><a href="method.html">Method</a></li><li><a href="experiments.html">Experiments</a></li><li><a href="results.html">Results</a></li><li><a href="downloads.html">Thesis and code</a></li><li><a href="references.html">References</a></li></ul></nav>
+<main id="main">
+<div class="wrap">
+<h1>Motivation</h1>
+<p class="lead">The signal that separates these diseases is hard to see in the image that segmentation tools need.</p>
+<h2>Similar symptoms, different diseases</h2>
+<p>Parkinson’s disease (PD) and the atypical parkinsonian syndromes (APS) share slowness of movement, tremor, rigidity and postural instability. APS includes progressive supranuclear palsy (PSP) and multiple system atrophy (MSA), which is divided into a parkinsonian type (MSA-P) and a cerebellar type (MSA-C). APS responds less to medication, progresses faster and has a poorer prognosis than PD, yet the two are difficult to tell apart early on.</p>
+<h2>Iron deposition as an imaging marker</h2>
+<p>Iron accumulates in different deep gray matter structures depending on the disease. In MSA-P the posterolateral putamen darkens on SWI, while in PSP the globus pallidus and substantia nigra do. Radiomic texture features can turn these patterns into numbers, but only if the structures are segmented accurately. A mask that includes neighbouring white matter, or misses the dark region, changes the features and the classification that depends on them.</p>
+<figure class=""><img src="img/fig1.jpg" alt="Five axial SWI slices labelled NC, PD, PSP, MSA-C and MSA-P" width="1800" height="432"><figcaption><b>Fig. 1.</b> Axial SWI of a normal control (NC) and patients with PD, PSP, MSA-C and MSA-P.</figcaption></figure>
+<h2>No single image is enough</h2>
+<div class="scroll"><table class="text"><caption>What each image offers for segmenting deep gray matter.</caption><thead><tr><th scope="col">Image</th><th scope="col">Strength</th><th scope="col">Limitation</th></tr></thead><tbody><tr><th scope="row">T1w</th><td>Clear cortex and white matter boundaries; the expected input of FreeSurfer, FSL and SynthSeg</td><td>Iron reduces contrast in the putamen and globus pallidus</td></tr><tr><th scope="row">SWI</th><td>Sensitive to iron, shown as dark signal</td><td>Low gray and white matter contrast; veins and distortion near the brain boundary</td></tr><tr><th scope="row">HC</th><td>Adds SWI contrast to T1w with a weighted sum</td><td>One pair of weights for the whole image, so local dark signal can be diluted</td></tr></tbody></table></div>
+<p>The hybrid contrast (HC) image of Kim et al. [<a href="references.html#ref12">12</a>] is the starting point of this work. It adds the two images with subject-specific weights:</p>
+<div class="eq"><math display="inline"><msub><mi>I</mi><mtext>HC</mtext></msub><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><mo>·</mo><msub><mi>I</mi><mtext>T1w</mtext></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><mo>·</mo><msub><mi>I</mi><mtext>SWI</mtext></msub></math><span>(1)</span></div>
+<p>Because the weights are the same everywhere, the bright T1w signal can cancel the dark SWI signal exactly where it matters, and SWI also affects regions where it adds nothing.</p>
+<h2>Why existing fusion networks do not fit</h2>
+<p>Deep learning fusion can combine images according to local content. Most methods, however, were built for infrared and visible images, CT and MRI, or MRI and PET. Their usual maximum-intensity loss keeps the brighter input, while the important information in SWI is dark. Their maximum-gradient loss also carries the strong SWI edges at the brain boundary into the result. This thesis therefore redesigns the loss for the T1w and SWI pair.</p>
+</div>
+<p class="next wrap"><a href="method.html">Next: Method</a></p>
+</main>
+<footer><div class="wrap">Young Hoon Lim, Department of Information Convergence Engineering, Pusan National University. Master's thesis, February 2027.</div></footer>
+</body>
+</html>

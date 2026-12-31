@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiments | Multimodal MRI Fusion for the Analysis of Atypical Parkinsonian Syndromes</title>
+<meta name="description" content="Dataset, training settings, segmentation, radiomics and classification protocol.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Pages"><ul class="wrap"><li><a href="index.html">Home</a></li><li><a href="motivation.html">Motivation</a></li><li><a href="method.html">Method</a></li><li><a href="experiments.html" aria-current="page">Experiments</a></li><li><a href="results.html">Results</a></li><li><a href="downloads.html">Thesis and code</a></li><li><a href="references.html">References</a></li></ul></nav>
+<main id="main">
+<div class="wrap">
+<h1>Experiments</h1>
+<p class="lead">The fused images are judged by what they do for segmentation and disease classification.</p>
+<h2>Dataset</h2>
+<p>T1w and SWI scans were acquired at Pusan National University Yangsan Hospital on Siemens Verio, Skyra, Vida and Avanto scanners. The dataset has 242 scans. For the fusion network, scans were split about 8:2 within each group: 191 scans (11,618 slices) for training and 51 scans (3,084 slices) for validation.</p>
+<div class="scroll"><table><caption><b>Table 2.</b> Demographic and clinical characteristics (mean ± standard deviation).</caption>
+<thead><tr><th scope="col"></th><th scope="col">NC</th><th scope="col">PD</th><th scope="col">PSP</th><th scope="col">MSA-P</th><th scope="col">MSA-C</th><th scope="col">p-value</th></tr></thead><tbody>
+<tr><th scope="row">Scans</th><td>53</td><td>67</td><td>41</td><td>52</td><td>29*</td><td></td></tr>
+<tr><th scope="row">Sex (M/F)</th><td>23/30</td><td>40/27</td><td>27/14</td><td>20/32</td><td>10/18</td><td>0.013</td></tr>
+<tr><th scope="row">Age at scan (years)</th><td>63.8 ± 10.5</td><td>57.8 ± 7.9</td><td>67.7 ± 5.4</td><td>60.6 ± 8.2</td><td>59.6 ± 6.9</td><td>&lt; 0.001</td></tr>
+<tr><th scope="row">Hoehn and Yahr stage</th><td>–</td><td>2.1 ± 0.6</td><td>3.1 ± 0.9</td><td>2.8 ± 1.1</td><td>3.0 ± 0.6</td><td>&lt; 0.001</td></tr>
+<tr><th scope="row">UPDRS-III</th><td>–</td><td>24.7 ± 9.4</td><td>31.5 ± 10.5</td><td>35.6 ± 16.1</td><td>29.4 ± 11.4</td><td>&lt; 0.001</td></tr>
+<tr><th scope="row">MMSE</th><td>–</td><td>26.4 ± 4.0</td><td>24.2 ± 4.0</td><td>26.0 ± 2.9</td><td>24.8 ± 4.5</td><td>0.016</td></tr>
+</tbody></table></div>
+<p class="note">*One MSA-C scan has no clinical information and is excluded from the statistics. F-test for continuous variables, chi-squared test for sex.</p>
+<h2>Network training</h2>
+<div class="scroll"><table class="text"><caption><b>Table 3.</b> Main training settings.</caption><thead><tr><th scope="col">Setting</th><th scope="col">Value</th></tr></thead><tbody><tr><th scope="row">Input size</th><td>64 × 64 patches from 192 × 192 slices for training; 256 × 256 slices for inference</td></tr><tr><th scope="row">Window size, embedding dimension, heads</th><td>8, 60, 6</td></tr><tr><th scope="row">Optimizer</th><td>Adam, learning rate 2 × 10<sup>−4</sup></td></tr><tr><th scope="row">Batch size and epochs</th><td>64, 100</td></tr><tr><th scope="row">Augmentation</th><td>Random crop, 90° rotations and flips (8 variants)</td></tr><tr><th scope="row">Weight averaging</th><td>Exponential moving average, decay 0.999</td></tr><tr><th scope="row">Software</th><td>Python 3.10, PyTorch 2.9.1, PyTorch Lightning 2.6.0</td></tr></tbody></table></div>
+<h2>Segmentation</h2>
+<p>T1w, HC and fused images were each given to three automatic tools that work on different principles: FreeSurfer 7.4.1 (probabilistic atlas), FSL FIRST (shape and appearance model) and SynthSeg (convolutional network trained on synthetic images). Each scan therefore has nine sets of masks for the left and right putamen and globus pallidus.</p>
+<h2>Radiomics and classification</h2>
+<ol>
+<li>Every mask is applied to the same registered SWI, so any difference in the features comes from the masks and not from image intensity.</li>
+<li>PyRadiomics extracts 3D texture features from five families (GLCM, GLRLM, GLSZM, GLDM and NGTDM). Left and right values are averaged, and the ten features with the highest Fisher scores are kept.</li>
+<li>Six binary tasks cover every pair of PD, PSP, MSA-P and MSA-C. The main classifier is an SVM with an RBF kernel. Linear SVM, logistic regression, k-NN and random forest test whether the result depends on the classifier.</li>
+<li>Each task uses a stratified 7:3 split repeated 100 times with different random seeds. Results are the mean area under the ROC curve (AUC) and balanced accuracy, averaged over the three segmentation tools.</li>
+</ol>
+<h2>Ablation settings</h2>
+<div class="scroll"><table class="text"><caption><b>Table 4.</b> Loss settings compared in the ablation study.</caption><thead><tr><th scope="col">Setting</th><th scope="col">Intensity target</th><th scope="col">SWI gradient</th><th scope="col">α</th><th scope="col">λ<sub>1</sub>, λ<sub>2</sub>, λ<sub>3</sub></th></tr></thead><tbody>
+<tr><th scope="row">A1 (proposed)</th><td>min</td><td>clipped</td><td>0.9</td><td>40, 50, 30</td></tr>
+<tr><th scope="row">A2</th><td>min</td><td>not clipped</td><td>0.9</td><td>40, 50, 30</td></tr>
+<tr><th scope="row">A3</th><td>max</td><td>clipped</td><td>0.9</td><td>40, 50, 30</td></tr>
+<tr><th scope="row">A4 (SwinFusion loss)</th><td>max</td><td>not clipped</td><td>0.5</td><td>20, 100, 50</td></tr>
+<tr><th scope="row">A5 (SwinFusion weights)</th><td>min</td><td>clipped</td><td>0.5</td><td>20, 100, 50</td></tr>
+</tbody></table></div>
+</div>
+<p class="next wrap"><a href="results.html">Next: Results</a></p>
+</main>
+<footer><div class="wrap">Young Hoon Lim, Department of Information Convergence Engineering, Pusan National University. Master's thesis, February 2027.</div></footer>
+</body>
+</html>

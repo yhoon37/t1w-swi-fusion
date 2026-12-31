@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multimodal MRI Fusion for the Analysis of Atypical Parkinsonian Syndromes</title>
+<meta name="description" content="Master's thesis on deep learning fusion of T1-weighted and susceptibility-weighted brain MRI for differentiating atypical parkinsonian syndromes.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Pages"><ul class="wrap"><li><a href="index.html" aria-current="page">Home</a></li><li><a href="motivation.html">Motivation</a></li><li><a href="method.html">Method</a></li><li><a href="experiments.html">Experiments</a></li><li><a href="results.html">Results</a></li><li><a href="downloads.html">Thesis and code</a></li><li><a href="references.html">References</a></li></ul></nav>
+<main id="main">
+<div class="wrap">
+<h1 style="max-width:26ch">Multimodal MRI Fusion for the Analysis of Atypical Parkinsonian Syndromes</h1>
+<p class="lead">Combining the anatomy of T1-weighted MRI with the iron-related dark signal of susceptibility-weighted MRI in a single image.</p>
+<p class="byline"><b>Young Hoon Lim</b><br>Advisor: Prof. Jin Kyu Gahm<br>Department of Information Convergence Engineering, The Graduate School, Pusan National University<br>Master's thesis, February 2027</p>
+<p class="actions"><a class="main" href="files/Lim_MS_thesis_2027.pdf">Read the thesis (PDF, in Korean)</a><a href="downloads.html">Get the training code</a></p>
+</div>
+<figure class="film"><div class="wrap"><div class="row">
+<div><img src="img/fig6_t1w.jpg" alt="T1-weighted axial slice through the deep gray matter" width="646" height="552"><span>T1w<small>Clear cortex and white matter, weak deep gray matter contrast</small></span></div>
+<div><img src="img/fig6_swi.jpg" alt="Susceptibility-weighted image of the same slice" width="646" height="552"><span>SWI<small>Iron-related dark signal, limited anatomical contrast</small></span></div>
+<div><img src="img/fig6_hc.jpg" alt="Hybrid contrast image of the same slice" width="646" height="552"><span>HC<small>Linear combination of T1w and SWI (previous method)</small></span></div>
+<div><img src="img/fig6_fusion.jpg" alt="Fused image of the same slice" width="646" height="552"><span>Fusion<small>Output of the proposed network</small></span></div>
+</div><figcaption>One axial slice of the same subject in the two inputs, the linear hybrid contrast baseline and the proposed fusion (thesis Fig. 6).</figcaption></div></figure>
+<div class="wrap">
+<h2>Abstract</h2>
+<p>Accurate deep gray matter segmentation is essential for quantifying iron deposition patterns to differentiate Parkinson’s disease (PD) from atypical parkinsonian syndromes (APS). However, T1-weighted imaging (T1w) provides limited deep gray matter contrast, while susceptibility-weighted imaging (SWI) provides limited anatomical information. Conventional linear hybrid contrast (HC) imaging may also dilute local SWI hypointensities. This study proposes a deep learning-based nonlinear MRI fusion method integrating T1w anatomical information and SWI iron-related hypointensities. Based on SwinFusion, we designed a modality-specific loss function combining iron-preserving intensity loss, artifact-suppressing gradient loss, and structural similarity loss.</p>
+<p>In 242 clinical cases, the putamen and globus pallidus were segmented using FreeSurfer, FSL, and SynthSeg. The resulting masks were applied to the same SWI data to extract 3D radiomic texture features for disease classification. The fused images preserved T1w anatomical structures while revealing more distinct local hypointensities than HC images. Fusion yielded the highest mean AUC across three segmentation tools in all six RBF-SVM tasks and the highest mean AUC and balanced accuracy (BACC) for each of the five classifiers. These results suggest that the proposed method incorporates iron-related information into deep gray matter segmentation and may improve subsequent disease classification.</p>
+<h2>Main contributions</h2>
+<ul>
+<li>A loss function designed for T1w and SWI: it follows the darker input to keep iron-related signal, and limits SWI gradients to suppress bright rings at the brain boundary.</li>
+<li>Fused images that existing segmentation tools accept as they are, with no retraining and no manual labels.</li>
+<li>An evaluation across three segmentation tools and five classifiers on six disease pairs.</li>
+</ul>
+</div>
+<p class="next wrap"><a href="motivation.html">Next: Motivation</a></p>
+</main>
+<footer><div class="wrap">Young Hoon Lim, Department of Information Convergence Engineering, Pusan National University. Master's thesis, February 2027.</div></footer>
+</body>
+</html>

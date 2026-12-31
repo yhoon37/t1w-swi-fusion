@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method | Multimodal MRI Fusion for the Analysis of Atypical Parkinsonian Syndromes</title>
+<meta name="description" content="Preprocessing, network architecture and modality-specific loss functions for T1w-SWI fusion.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Pages"><ul class="wrap"><li><a href="index.html">Home</a></li><li><a href="motivation.html">Motivation</a></li><li><a href="method.html" aria-current="page">Method</a></li><li><a href="experiments.html">Experiments</a></li><li><a href="results.html">Results</a></li><li><a href="downloads.html">Thesis and code</a></li><li><a href="references.html">References</a></li></ul></nav>
+<main id="main">
+<div class="wrap">
+<h1>Method</h1>
+<p class="lead">A two-branch Swin Transformer network, trained without ground truth by a loss that treats T1w and SWI differently.</p>
+<h2>Overview</h2>
+<figure><div class="flow">
+<section><h3>Preprocessing</h3><ol><li>Convert DICOM to NIfTI</li><li>Reorient to RAS and resample to 1 mm</li><li>Correct the bias field with N4</li><li>Normalize intensity</li><li>Register SWI to T1w</li></ol></section>
+<section class="core"><h3>Image fusion</h3><ol><li>Extract axial 2D slices</li><li>Fuse them with the T1w-SWI network</li><li>Stack the slices into a 3D volume</li></ol></section>
+<section><h3>Evaluation</h3><ol><li>Segment deep gray matter with FreeSurfer, FSL and SynthSeg</li><li>Extract SWI radiomic features from the putamen and globus pallidus</li><li>Classify the disease</li></ol></section>
+</div><figcaption><b>Fig. 2.</b> Overall workflow. The middle stage is the proposed method; the last stage measures how useful the fused images are.</figcaption></figure>
+<h2>Fusion network</h2>
+<p>The network follows SwinFusion [<a href="references.html#ref22">22</a>]. Two branches with separate weights extract features from T1w and SWI with convolutions and Swin Transformer blocks. Cross-attention blocks then exchange information in both directions: queries come from one modality, keys and values from the other. The merged features pass through further Swin Transformer blocks and three convolutions to give a single-channel fused slice.</p>
+<figure class=""><img src="img/fig3.jpg" alt="Network diagram: T1w and SWI branches, cross domain fusion, image reconstruction and fused output" width="1800" height="557"><figcaption><b>Fig. 3.</b> Architecture of the T1w-SWI fusion network.</figcaption></figure>
+<h2>Modality-specific loss</h2>
+<p>No ideal fused image exists to learn from, so the loss defines how the output <math><msub><mi>I</mi><mtext>f</mtext></msub></math> should relate to the two inputs.</p>
+<h3>Iron-preserving intensity loss</h3>
+<p>The target is the darker of the two inputs at each pixel. Where SWI is dark because of iron, the target follows SWI.</p>
+<div class="eq"><math display="inline"><msub><mi>L</mi><mtext>int</mtext></msub><mo>=</mo><msub><mrow><mo>‖</mo><msub><mi>I</mi><mtext>f</mtext></msub><mo>−</mo><mi>min</mi><mrow><mo>(</mo><msub><mi>I</mi><mtext>T1w</mtext></msub><mo>,</mo><msub><mi>I</mi><mtext>SWI</mtext></msub><mo>)</mo></mrow><mo>‖</mo></mrow><mn>1</mn></msub></math><span>(2)</span></div>
+<figure class=""><img src="img/fig4.jpg" alt="T1w and SWI crops with a dashed line through the putamen and globus pallidus, and the intensity profiles along that line" width="1800" height="471"><figcaption><b>Fig. 4.</b> Intensity along the dashed line through the putamen (PT) and globus pallidus (GP). The target (dashed red) follows the dark SWI signal (yellow) where it is lower than T1w (black).</figcaption></figure>
+<h3>Artifact-suppressing gradient loss</h3>
+<p>The fused gradient should match the stronger input gradient. SWI has extreme gradients at the brain boundary, which produce a white ring in the output, so SWI gradient magnitudes are clipped at <math><mi>τ</mi><mo>=</mo><mn>3</mn></math> first. Gradients are computed with the Sobel operator.</p>
+<div class="eq"><math display="inline"><msub><mi>L</mi><mtext>grad</mtext></msub><mo>=</mo><msub><mrow><mo>‖</mo><mrow><mo>|</mo><mo>∇</mo><msub><mi>I</mi><mtext>f</mtext></msub><mo>|</mo></mrow><mo>−</mo><mi>max</mi><mrow><mo>(</mo><mrow><mo>|</mo><mo>∇</mo><msub><mi>I</mi><mtext>T1w</mtext></msub><mo>|</mo></mrow><mo>,</mo><msub><mi>clip</mi><mi>τ</mi></msub><mrow><mo>(</mo><mrow><mo>|</mo><mo>∇</mo><msub><mi>I</mi><mtext>SWI</mtext></msub><mo>|</mo></mrow><mo>)</mo></mrow><mo>)</mo></mrow><mo>‖</mo></mrow><mn>1</mn></msub></math><span>(3)</span></div>
+<figure class=""><img src="img/fig5.jpg" alt="SWI gradient maps before and after clipping, and fused images without and with clipping; an arrow marks the boundary artifact" width="1800" height="529"><figcaption><b>Fig. 5.</b> Left: SWI gradient maps before and after clipping. Right: fused images; clipping reduces the white ring at the brain boundary (arrow).</figcaption></figure>
+<h3>Structural similarity loss</h3>
+<p>SSIM keeps the output structurally consistent with both inputs. Anatomy should come mainly from T1w, so <math><mi>α</mi><mo>=</mo><mn>0.9</mn></math>.</p>
+<div class="eq"><math display="inline"><msub><mi>L</mi><mtext>ssim</mtext></msub><mo>=</mo><mi>α</mi><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>SSIM</mi><mrow><mo>(</mo><msub><mi>I</mi><mtext>f</mtext></msub><mo>,</mo><msub><mi>I</mi><mtext>T1w</mtext></msub><mo>)</mo></mrow><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo>)</mo></mrow><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>SSIM</mi><mrow><mo>(</mo><msub><mi>I</mi><mtext>f</mtext></msub><mo>,</mo><msub><mi>I</mi><mtext>SWI</mtext></msub><mo>)</mo></mrow><mo>)</mo></mrow></math><span>(4)</span></div>
+<h3>Total loss</h3>
+<div class="eq"><math display="inline"><msub><mi>L</mi><mtext>total</mtext></msub><mo>=</mo><msub><mi>λ</mi><mn>1</mn></msub><msub><mi>L</mi><mtext>int</mtext></msub><mo>+</mo><msub><mi>λ</mi><mn>2</mn></msub><msub><mi>L</mi><mtext>grad</mtext></msub><mo>+</mo><msub><mi>λ</mi><mn>3</mn></msub><msub><mi>L</mi><mtext>ssim</mtext></msub></math><span>(5)</span></div>
+<p>The weights are <math><msub><mi>λ</mi><mn>1</mn></msub><mo>=</mo><mn>40</mn></math>, <math><msub><mi>λ</mi><mn>2</mn></msub><mo>=</mo><mn>50</mn></math> and <math><msub><mi>λ</mi><mn>3</mn></msub><mo>=</mo><mn>30</mn></math>. They were chosen on the validation set by comparing deep gray matter contrast, preserved anatomy and boundary artifacts.</p>
+<h2>3D reconstruction</h2>
+<p>At inference, all 256 axial slices of a subject (256 × 256 pixels) are fused one by one, limited to the range 0 to 1 and stacked in their original order. The volume takes the affine matrix of the T1w image, so it can replace T1w as input to standard tools.</p>
+</div>
+<p class="next wrap"><a href="experiments.html">Next: Experiments</a></p>
+</main>
+<footer><div class="wrap">Young Hoon Lim, Department of Information Convergence Engineering, Pusan National University. Master's thesis, February 2027.</div></footer>
+</body>
+</html>
