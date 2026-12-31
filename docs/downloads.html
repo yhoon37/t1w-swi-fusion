@@ -15,12 +15,14 @@
 <h1>Thesis and code</h1>
 <dl class="files">
 <dt><a href="files/Lim_MS_thesis_2027.pdf">Thesis (PDF, 1.6 MB)</a></dt><dd>Full text in Korean with an English abstract, 43 pages.</dd>
-<dt><a href="files/t1w-swi-fusion-code.zip">Fusion network training code (ZIP)</a></dt><dd>Network, loss functions, data loader and training script in PyTorch Lightning.<span id="repo" hidden> Also available as a <a href="#">GitHub repository</a>.</span></dd>
+<dt><a href="https://github.com/yhoon37/t1w-swi-fusion">Fusion network training code (GitHub)</a></dt><dd>Network, loss functions, data loader and training script in PyTorch Lightning.</dd>
 </dl>
 <h2>Data availability</h2>
-<p>The MRI scans are patient data from Pusan National University Yangsan Hospital and are not public. Trained weights are not included either. To let you check that the code runs, a script in the package creates simple synthetic image pairs. They are not MRI and cannot reproduce the results.</p>
+<p>The MRI scans are patient data from Pusan National University Yangsan Hospital and are not public. Trained weights are not included either. To let you check that the code runs, a script in the repository creates simple synthetic image pairs. They are not MRI and cannot reproduce the results.</p>
 <h2>Run the training code</h2>
-<pre><code>pip install -r requirements.txt
+<pre><code>git clone https://github.com/yhoon37/t1w-swi-fusion.git
+cd t1w-swi-fusion
+pip install -r requirements.txt
 
 # Create synthetic image pairs and start a short test run
 python scripts/make_synthetic_data.py
@@ -42,11 +44,6 @@ case02_t1_080.npy,case02_swi_080.npy,val</code></pre>
   month  = feb
 }</code></pre>
 </div>
-<script>
-// On GitHub Pages (user.github.io/repo) show a link to the repository.
-(function(){var h=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split('/')[1];
-if(h&&r&&!/\.html$/.test(r)){var s=document.getElementById('repo');s.querySelector('a').href='https://github.com/'+h[1]+'/'+r;s.hidden=false;}})();
-</script>
 <p class="next wrap"><a href="references.html">Next: References</a></p>
 </main>
 <footer><div class="wrap">Young Hoon Lim, Department of Information Convergence Engineering, Pusan National University. Master's thesis, February 2027.</div></footer>
